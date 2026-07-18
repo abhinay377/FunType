@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TypeScore</title>
+<link rel="stylesheet" href="project.css">
+</head>
+<body>
+
+<div class="logo">
+    <img src="img.png" alt="Logo">
+    <div class="logo-text">
+        <h1>FunTpyr</h1>
+        <div class="sub">Test your typing speed</div>
+    </div>
+</div>
+
+<div class="controls" id="modeControls">
+  <button data-time="15">15s</button>
+  <button data-time="30" class="active">30s</button>
+  <button data-time="60">60s</button>
+  <button data-time="120">120s</button>
+</div>
+
+<div class="stats-bar">
+  <span>time<br><b id="timeLeft">30</b></span>
+  <span>wpm<br><b id="liveWpm">0</b></span>
+  <span>accuracy<br><b id="liveAcc">100%</b></span>
+</div>
+
+<div class="panel">
+  <div id="textDisplay" tabindex="0"></div>
+
+  <div id="results">
+    <h2 id="finalWpm">0</h2>
+    <p>WORDS PER MINUTE</p>
+    <div class="resultgrid">
+      <div><b id="finalAcc">0%</b><span>ACCURACY</span></div>
+      <div><b id="finalChars">0</b><span>CHARACTERS</span></div>
+      <div><b id="finalErrors">0</b><span>ERRORS</span></div>
+      <div><b id="finalTime">0s</b><span>TIME</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button id="restartBtn">Restart</button>
+</div>
+<div class="hint">click the text box and start typing to begin</div>
+
+<script>
+const WORDS = ("the quick brown fox jumps over lazy dog while sun sets behind mountains casting long "+
+"shadows across quiet valley below where river flows gently through green fields full of wildflowers "+
+"time waits for no one so make every moment count and never stop learning new things every single day "+
+"computers process information faster than humans can imagine yet creativity remains uniquely human "+
+"success comes from hard work dedication and the courage to keep going even when things get difficult "+
+"practice makes perfect and consistency beats intensity when building any skill worth having in life "+
+"the ocean waves crash against rocky shore as seagulls fly overhead searching for their next meal "+
+"knowledge is power but wisdom is knowing how and when to use that power for the greater good of all "+
+"every great journey begins with a single step forward into the unknown territory of possibility "+
+"stars shine brightest in the darkest night reminding us that light always finds a way through").split(" ");
+
+let words = [], currentIndex = 0, startTime = null, timer = null, timeLimit = 30, timeLeft = 30;
+let typed = [], correctChars = 0, incorrectChars = 0, totalTyped = 0, started = false;
+
+const textDisplay = document.getElementById('textDisplay');
+const timeLeftEl = document.getElementById('timeLeft');
+const liveWpm = document.getElementById('liveWpm');
+const liveAcc = document.getElementById('liveAcc');
+const resultsEl = document.getElementById('results');
+
+function generateWords(n){
+  let out = [];
+  for(let i=0;i<n;i++){
+    out.push(WORDS[Math.floor(Math.random()*WORDS.length)]);
+  }
+  return out;
+}
+
+function renderText(){
+  words = generateWords(80);
+  typed = words.map(()=> "");
+  currentIndex = 0;
+  let html = "";
+  words.forEach((w,i)=>{
+    html += `<span class="word" data-idx="${i}">`;
+    w.split("").forEach((c,j)=>{
+      html += `<span class="letter pending" data-w="${i}" data-l="${j}">${c}</span>`;
+    });
+    html += `<span class="letter pending space" data-w="${i}" data-l="${w.length}">&nbsp;</span></span>`;
+  });
+  textDisplay.innerHTML = html;
+  markCurrent();
+}
+
+function markCurrent(){
+  document.querySelectorAll('.current').forEach(el=>el.classList.remove('current'));
+  const letters = document.querySelectorAll(`[data-w="${currentIndex}"]`);
+  const w = typed[currentIndex] || "";
+  const li = Math.min(w.length, letters.length-1);
+  if(letters[li]) letters[li].classList.add('current');
+}
+
+function resetAll(){
+  clearInterval(timer);
+  started = false;
+  startTime = null;
+  timeLeft = timeLimit;
+  correctChars = 0; incorrectChars = 0; totalTyped = 0;
+  timeLeftEl.textContent = timeLeft;
+  liveWpm.textContent = "0";
+  liveAcc.textContent = "100%";
+  resultsEl.style.display = "none";
+  textDisplay.style.display = "block";
+  renderText();
+  textDisplay.focus();
+}
+
+function startTimer(){
+  started = true;
+  startTime = Date.now();
+  timer = setInterval(()=>{
+    timeLeft--;
+    timeLeftEl.textContent = timeLeft;
+    updateLiveStats();
+    if(timeLeft<=0) finish();
+  },1000);
+}
+
+function updateLiveStats(){
+  const elapsed = (Date.now()-startTime)/1000/60;
+  const wpm = elapsed>0 ? Math.round((correctChars/5)/elapsed) : 0;
+  liveWpm.textContent = wpm;
+  const acc = totalTyped>0 ? Math.round((correctChars/totalTyped)*100) : 100;
+  liveAcc.textContent = acc+"%";
+}
+
+function finish(){
+  clearInterval(timer);
+  const elapsedMin = timeLimit/60;
+  const wpm = Math.round((correctChars/5)/elapsedMin);
+  const acc = totalTyped>0 ? Math.round((correctChars/totalTyped)*100) : 100;
+  document.getElementById('finalWpm').textContent = wpm;
+  document.getElementById('finalAcc').textContent = acc+"%";
+  document.getElementById('finalChars').textContent = totalTyped;
+  document.getElementById('finalErrors').textContent = incorrectChars;
+  document.getElementById('finalTime').textContent = timeLimit+"s";
+  textDisplay.style.display = "none";
+  resultsEl.style.display = "block";
+}
+
+function handleKey(e){
+  if(!started && timeLeft>0 && e.key.length===1) startTimer();
+  if(timeLeft<=0) return;
+
+  if(e.key === "Backspace"){
+    if(typed[currentIndex].length>0){
+      typed[currentIndex] = typed[currentIndex].slice(0,-1);
+    } else if(currentIndex>0){
+      currentIndex--;
+      typed[currentIndex] = typed[currentIndex].slice(0,-1);
+    }
+    rerenderWord(currentIndex);
+    e.preventDefault();
+    return;
+  }
+
+  if(e.key === " "){
+    if(typed[currentIndex].length>0){
+      currentIndex++;
+      markCurrent();
+    }
+    e.preventDefault();
+    return;
+  }
+
+  if(e.key.length === 1){
+    typed[currentIndex] += e.key;
+    totalTyped++;
+    const targetWord = words[currentIndex];
+    const idx = typed[currentIndex].length-1;
+    if(targetWord[idx] === e.key) correctChars++; else incorrectChars++;
+    rerenderWord(currentIndex);
+    e.preventDefault();
+  }
+}
+
+function rerenderWord(i){
+  const letters = document.querySelectorAll(`[data-w="${i}"]`);
+  const target = words[i];
+  const t = typed[i];
+  letters.forEach((el,j)=>{
+    if(j >= target.length){ // space marker
+      el.className = "letter pending space";
+      return;
+    }
+    if(j < t.length){
+      el.className = "letter " + (t[j]===target[j] ? "correct" : "incorrect");
+    } else {
+      el.className = "letter pending";
+    }
+  });
+  markCurrent();
+}
+
+document.getElementById('modeControls').addEventListener('click', e=>{
+  if(e.target.tagName === "BUTTON"){
+    document.querySelectorAll('#modeControls button').forEach(b=>b.classList.remove('active'));
+    e.target.classList.add('active');
+    timeLimit = parseInt(e.target.dataset.time);
+    resetAll();
+  }
+});
+
+document.getElementById('restartBtn').addEventListener('click', resetAll);
+textDisplay.addEventListener('keydown', handleKey);
+document.addEventListener('keydown', e=>{
+  if(e.key === "Tab"){ e.preventDefault(); resetAll(); }
+});
+textDisplay.addEventListener('click', ()=> textDisplay.focus());
+
+resetAll();
+</script>
+</body>
+</html>
