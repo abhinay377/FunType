@@ -27,7 +27,7 @@ A modern web browser. No installation or dependencies are required.
 
 ```bash
 git clone https://github.com/abhinay377/FunTypr.git
-cd FunTypr
+cd FunType
 ```
 
 Open `index.html` in a browser. Alternatively, serve the directory with a local web server:
