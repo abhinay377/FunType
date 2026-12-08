@@ -1,6 +1,6 @@
-# FunTypr
+# FunType
 
-FunTypr is a browser-based typing speed test. It measures words per minute (WPM) and accuracy in real time over configurable time limits. It is implemented in HTML, CSS and vanilla JavaScript, with no frameworks, build tools or backend.
+FunType is a browser-based typing speed test. It measures words per minute (WPM) and accuracy in real time over configurable time limits. It is implemented in HTML, CSS and vanilla JavaScript, with no frameworks, build tools or backend.
 
 ## Overview
 
@@ -26,7 +26,7 @@ A modern web browser. No installation or dependencies are required.
 ### Run Locally
 
 ```bash
-git clone https://github.com/abhinay377/FunTypr.git
+git clone https://github.com/abhinay377/FunType.git
 cd FunType
 ```
 
@@ -99,9 +99,4 @@ Contributions are welcome. To propose a change:
 4. Push the branch: `git push origin feature/your-feature`
 5. Open a pull request.
 
-## Author
 
-Bitla Abhinay
-
-- GitHub: [abhinay377](https://github.com/abhinay377)
-- LinkedIn: [Abhinay-Bitla](https://www.linkedin.com/in/Abhinay-Bitla)
